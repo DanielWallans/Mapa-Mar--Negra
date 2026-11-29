@@ -207,3 +207,52 @@ button { font: inherit; color: inherit; }
 /* pergaminho "Sobre este diário" */
 .about-steps { padding-left: 1.1em; }
 .about-steps li { margin: .35em 0; }
+
+/* ===== Ranking: o pergaminho pendurado ===== */
+.rank-stage { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; align-items: center;
+  padding: 72px 16px 64px; perspective: 1400px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(232,184,90,.10), transparent 55%), var(--abyss); }
+.rank-drop { width: min(620px, 100%); transform-origin: 50% 0; }
+.rank-pend { transform-origin: 50% 0; cursor: grab; touch-action: none; user-select: none; will-change: transform; }
+.rank-pend:active { cursor: grabbing; }
+.rank-paper { width: 100%; max-height: none; filter: url(#vento) drop-shadow(0 30px 50px rgba(0,0,0,.75)); }
+.rank-folds { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+  clip-path: polygon(0 0, calc(100% - 120px) 0, 100% 90px, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(90deg, rgba(120,70,25,0) 0, rgba(120,70,25,.18) 70px, rgba(255,240,210,.0) 130px, rgba(120,70,25,0) 190px); }
+.rank-body { overflow: visible !important; max-height: none !important; }
+.rank-title { margin: 0; font-family: var(--display); font-weight: 400; color: var(--wax); text-align: center; line-height: .95;
+  font-size: clamp(40px, 9vw, 66px); text-wrap: balance; }
+.rank-sub { text-align: center; font-style: italic; color: var(--ink-soft); margin: 6px auto 0 !important; }
+.rank-body .rule { margin: 14px auto 18px; transform-origin: center; }
+.rank-aviso { text-align: center; font-style: italic; color: var(--ink-soft); margin: 24px auto !important; }
+.rank-table { width: 100%; border-collapse: collapse; font-size: 19px; }
+.rank-table th { font-family: var(--caps); font-weight: 400; font-size: 15px; color: var(--ink-soft); text-align: left; padding: 0 6px 8px;
+  border-bottom: 2px solid rgba(90,55,20,.55); }
+.rank-table th:nth-child(n+3), .rank-table td.num { text-align: right; }
+.rank-table td { padding: 12px 6px; border-bottom: 1px dashed rgba(90,55,20,.35); }
+.rank-table td.nome { overflow-wrap: anywhere; }
+.rank-table tr.first td.nome { font-family: var(--display); font-size: 28px; color: var(--ink); }
+.rank-table td.ouro { color: #7a4e0e; }
+.rank-table .pos { color: var(--ink-soft); }
+.seal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-family: var(--display); font-size: 18px;
+  color: var(--parch); background: radial-gradient(circle at 35% 30%, #c94a3f, var(--wax)); box-shadow: 0 2px 4px rgba(60,10,10,.5), inset 0 0 0 3px rgba(0,0,0,.12); }
+.seal.s1 { box-shadow: 0 2px 4px rgba(60,10,10,.5), inset 0 0 0 3px #d4a64a; }
+.seal.s2 { box-shadow: 0 2px 4px rgba(60,10,10,.5), inset 0 0 0 3px #b8b2a6; }
+.seal.s3 { box-shadow: 0 2px 4px rgba(60,10,10,.5), inset 0 0 0 3px #a8703a; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rank-back { position: fixed; top: 16px; left: 16px; z-index: 5; padding: 10px 16px; font-family: var(--caps); font-size: 15px; letter-spacing: .06em;
+  color: var(--parch); text-decoration: none; background: rgba(5,8,13,.6); border: 1px solid rgba(232,184,90,.4); backdrop-filter: blur(6px); }
+.rank-back:focus-visible, .rank-pend:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.rank-hint { margin: 22px 0 0; font-style: italic; font-size: 14px; color: var(--muted); text-align: center; }
+@media (max-width: 700px) {
+  .rank-stage { padding-top: 76px; }
+  .rank-table { font-size: 17px; }
+  .rank-table tr.first td.nome { font-size: 23px; }
+  .rank-paper .scroll { padding: 52px 22px 36px; }
+}
+@media (max-width: 700px) {
+  .rank-stage { padding-left: 22px; padding-right: 22px; }
+  .rank-title { font-size: clamp(32px, 10.5vw, 44px); }
+  .rank-table th { font-size: 13px; }
+  .rank-table td { padding: 10px 4px; }
+}
