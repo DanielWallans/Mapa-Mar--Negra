@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
 const API = "https://api-mare-negra.onrender.com";
+
+// o 3D só roda no navegador (o servidor não tem WebGL)
+const ParchmentScene = dynamic(() => import("@/components/ranking/ParchmentScene"), { ssr: false });
+
+const esconder = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
 
 export default function Ranking() {
     const [capitaes, setCapitaes] = useState([]);
@@ -10,49 +16,59 @@ export default function Ranking() {
 
     useEffect(() => {
         fetch(API + "/ranking")
-            .then((resposta) => resposta.json())
+            .then((resposta) => {
+                if (!resposta.ok) throw new Error("status " + resposta.status);
+                return resposta.json();
+            })
             .then((lista) => setCapitaes(lista))
             .catch(() => setErro(true))
             .finally(() => setCarregando(false));
     }, []);
 
-    return (
-        <main style={{ height: "100vh", overflowY: "auto", padding: "48px 16px", background: "var(--abyss)" }}>
-            <div style={{ maxWidth: 720, margin: "0 auto", background: "var(--parch)", color: "var(--ink)", padding: "32px 24px", border: "2px solid var(--parch-edge)" }}>
-                <h1 style={{ fontFamily: "var(--display)", fontSize: 56, fontWeight: 400, margin: "0 0 4px", textAlign: "center" }}>
-                    Ranking dos Capitães
-                </h1>
-                <p style={{ textAlign: "center", fontStyle: "italic", color: "var(--ink-soft)", marginTop: 0 }}>
-                    Os mais ricos dos sete mares
-                </p>
+    const status = carregando ? "carregando" : erro ? "erro" : "ok";
 
+    return (
+        <main style={{ position: "fixed", inset: 0, background: "var(--abyss)" }}>
+            <ParchmentScene capitaes={capitaes} status={status} />
+            <div className="grain" aria-hidden="true" />
+
+            <a
+                href="/"
+                style={{
+                    position: "fixed", top: 16, left: 16, zIndex: 5,
+                    padding: "10px 16px", fontFamily: "var(--caps)", fontSize: 15, letterSpacing: ".08em",
+                    color: "var(--parch)", textDecoration: "none",
+                    background: "rgba(5,8,13,.6)", border: "1px solid rgba(232,184,90,.4)", backdropFilter: "blur(6px)",
+                }}
+            >
+                ← Voltar ao mapa
+            </a>
+
+            <p style={{ position: "fixed", bottom: 14, left: 0, right: 0, zIndex: 5, margin: 0, textAlign: "center",
+                fontFamily: "var(--body)", fontStyle: "italic", fontSize: 14, color: "var(--muted)", pointerEvents: "none" }}>
+                Passe o mouse no pergaminho para sentir o vento
+            </p>
+
+            {/* a mesma tabela em texto, para leitores de tela */}
+            <div style={esconder} aria-live="polite">
+                <h1>Ranking dos Capitães</h1>
                 {carregando && <p>Os corvos estão buscando o ranking...</p>}
                 {erro && <p>Os corvos-correio não voltaram.</p>}
-
-                <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "var(--body)", fontSize: 18 }}>
+                <table>
                     <thead>
-                    <tr style={{ fontFamily: "var(--caps)", borderBottom: "2px solid var(--parch-edge)" }}>
-                        <th style={{ textAlign: "left", padding: 8 }}>#</th>
-                        <th style={{ textAlign: "left", padding: 8 }}>Capitão</th>
-                        <th style={{ textAlign: "right", padding: 8 }}>Ouro</th>
-                        <th style={{ textAlign: "right", padding: 8 }}>Troféus</th>
-                    </tr>
+                        <tr><th>Posição</th><th>Capitão</th><th>Ouro</th><th>Troféus</th></tr>
                     </thead>
                     <tbody>
-                    {capitaes.map((c, i) => (
-                        <tr key={c.id} style={{ borderBottom: "1px solid var(--parch-2)" }}>
-                            <td style={{ padding: 8 }}>{i + 1}º</td>
-                            <td style={{ padding: 8 }}>{c.nome}</td>
-                            <td style={{ padding: 8, textAlign: "right" }}>{c.ouro}</td>
-                            <td style={{ padding: 8, textAlign: "right" }}>{c.bau ? c.bau.split(";").length : 0}</td>
-                        </tr>
-                    ))}
+                        {capitaes.map((c, i) => (
+                            <tr key={c.id}>
+                                <td>{i + 1}º</td>
+                                <td>{c.nome}</td>
+                                <td>{c.ouro}</td>
+                                <td>{c.bau ? c.bau.split(";").filter(Boolean).length : 0}</td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
-
-                <p style={{ textAlign: "center", marginTop: 24 }}>
-                    <a href="/" style={{ color: "var(--wax)" }}>Voltar ao mapa</a>
-                </p>
             </div>
         </main>
     );
