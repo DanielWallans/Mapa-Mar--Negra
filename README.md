@@ -60,6 +60,29 @@ Casco montado tábua por tábua (secções em loft, textura pintada em canvas), 
 
 ### Os chefes que já caíram
 
+Todos modelados no **Blender**, por script: os arquivos em `blender/` geram os `.glb` de `public/models/` com malha, texturas procedurais assadas em imagem (cor + relevo), esqueleto e animações. Para refazer um modelo:
+
+```bash
+blender -b -P blender/dragao.py -- public/models/dragao.glb
+```
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/img/dragao.png" alt="Dragão NullPointer"/></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><b>Dragão NullPointer</b><br/><i>Escamas com relevo, asas de couro com veias, chifres e esqueleto com as animações Voo, Pouso e Fogo. Sobrevoa as ilhas, pousa na borda do vulcão e sopra fogo dentro da cratera.</i></td>
+</tr>
+<tr>
+<td><img src="docs/img/castelo.png" alt="Castelo do Reino dos Objetos"/></td>
+<td><img src="docs/img/rei.png" alt="Rei sem Construtor"/></td>
+</tr>
+<tr>
+<td align="center"><b>Castelo do Reino dos Objetos</b><br/><i>Muralhas com ameias, torres, menagem, portão com grade, pedra e telhas texturizadas.</i></td>
+<td align="center"><b>Rei sem Construtor</b><br/><i>Uma armadura real vazia: nunca foi instanciado. Só a coroa flutua sobre um vazio violeta.</i></td>
+</tr>
+</table>
+
 <table>
 <tr>
 <td><img src="docs/img/kraken.png" alt="Kraken da Divisão Inteira"/></td>

@@ -1,7 +1,7 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Cloud, Clouds, Sparkles } from "@react-three/drei";
+import { Cloud, Clouds, Sparkles, useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 import { W, Z, heightAt, VOLCANO } from "@/lib/world";
 import { DIAS_CONCLUIDOS } from "@/lib/data";
@@ -57,33 +57,60 @@ function Windmill() {
   );
 }
 
+// Castelo do Reino dos Objetos, modelado no Blender (blender/castelo.py):
+// muralhas com ameias, torres, menagem, portão com grade, telhas e pedra assadas.
 function Castle() {
   const flag = useRef(), win = useRef();
-  const stone = useStone("#a59bb0");
+  const { scene } = useGLTF("/models/castelo.glb");
+  useMemo(() => scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }), [scene]);
+  const flagGeo = useMemo(() => new THREE.PlaneGeometry(1.4, .8, 12, 4).translate(.7, 0, 0), []);
+  const base = useMemo(() => flagGeo.attributes.position.array.slice(), [flagGeo]);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    flag.current.rotation.y = Math.sin(t * 3) * .4;
+    const t = clock.elapsedTime, a = flagGeo.attributes.position.array;
+    for (let i = 0; i < a.length; i += 3) { const x = base[i]; a[i + 2] = Math.sin(x * 4 - t * 6) * x * .15; }
+    flagGeo.attributes.position.needsUpdate = true; flagGeo.computeVertexNormals();
     win.current.intensity = 14 + Math.sin(t * 7) * 3 + Math.sin(t * 13) * 2;
   });
-  const roof = <meshStandardMaterial color="#4a2a55" roughness={.6} />;
   return (
-    <group position={at(W(626), Z(400), -.3)} scale={.85}>
-      <mesh position-y={1.7} material={stone} castShadow><boxGeometry args={[3, 3.4, 3]} /></mesh>
-      {[[-2, -2], [2, -2], [-2, 2], [2, 2]].map(([x, z]) => (
-        <group key={`${x}${z}`} position={[x, 0, z]}>
-          <mesh position-y={2.3} material={stone} castShadow><cylinderGeometry args={[.6, .7, 4.6, 12]} /></mesh>
-          <mesh position-y={5.4}><coneGeometry args={[.85, 1.6, 12]} />{roof}</mesh>
-        </group>
-      ))}
-      <mesh position-y={4.9}><coneGeometry args={[1.2, 3, 12]} />{roof}</mesh>
-      {[-.7, 0, .7].map((x) => (
-        <mesh key={x} position={[x, 2.2, 1.51]}><planeGeometry args={[.3, .55]} /><meshBasicMaterial color={[3, 1.8, .6]} toneMapped={false} /></mesh>
-      ))}
-      <mesh ref={flag} position-y={6.6}><planeGeometry args={[1.2, .6]} /><meshStandardMaterial color="#b8322f" side={THREE.DoubleSide} /></mesh>
-      <pointLight ref={win} position={[0, 2.4, 2.2]} color="#ffb867" distance={12} />
+    <group position={at(W(626), Z(400), -.3)} scale={.72}>
+      <primitive object={scene} />
+      <mesh ref={flag} geometry={flagGeo} position={[1, 11.35, -1.6]}><meshStandardMaterial color="#6b2a8a" side={THREE.DoubleSide} roughness={.8} /></mesh>
+      <pointLight ref={win} position={[0, 3, 1.5]} color="#ffb867" distance={14} />
+      <ReiSemConstrutor />
     </group>
   );
 }
+useGLTF.preload("/models/castelo.glb");
+
+// O Rei sem Construtor: armadura real vazia (nunca foi instanciado), coroa
+// flutuando sobre um vazio violeta, manoplas soltas e o cetro.
+function ReiSemConstrutor() {
+  const ref = useRef();
+  const { scene } = useGLTF("/models/rei.glb");
+  const parts = useMemo(() => {
+    scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    const g = (n) => scene.getObjectByName(n);
+    const p = { coroa: g("coroa"), gemas: g("gemas"), maoL: g("maoL"), maoR: g("maoR"), vazio: g("vazio") };
+    for (const k in p) if (p[k]) p[k].userData.y0 = p[k].position.y;
+    return p;
+  }, [scene]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime, { coroa, gemas, maoL, maoR, vazio } = parts;
+    ref.current.position.y = 2.6 + Math.sin(t * .9) * .3;
+    ref.current.rotation.y = Math.sin(t * .3) * .35;
+    for (const c of [coroa, gemas]) if (c) { c.rotation.y = t * .6; c.position.y = c.userData.y0 + Math.sin(t * 1.6) * .12; }
+    if (maoL) maoL.position.y = maoL.userData.y0 + Math.sin(t * 1.3) * .15;
+    if (maoR) maoR.position.y = maoR.userData.y0 + Math.sin(t * 1.3 + 1.5) * .15;
+    if (vazio) { vazio.scale.setScalar(1 + Math.sin(t * 4) * .12); vazio.material.emissiveIntensity = 2 + Math.sin(t * 4) * .8; }
+  });
+  return (
+    <group ref={ref} position={[-3.4, 2.6, 5.6]} scale={.95}>
+      <primitive object={scene} />
+      <pointLight position={[0, 4, .5]} color="#a24dff" intensity={10} distance={8} />
+    </group>
+  );
+}
+useGLTF.preload("/models/rei.glb");
 
 function Volcano() {
   const top = heightAt(VOLCANO.x, VOLCANO.z);
@@ -109,51 +136,31 @@ function Volcano() {
   );
 }
 
+// Kraken modelado no Blender (blender/kraken.py): manto, oito tentáculos com
+// ventosas, esqueleto e as animações Nadar e Furia.
 export function Kraken({ at, vivo } = {}) {
   const done = !vivo && DIAS_CONCLUIDOS >= 7;
   const group = useRef();
-  const tents = useMemo(() => Array.from({ length: 6 }, (_, i) => {
-    const pts = []; for (let j = 0; j <= 12; j++) pts.push(new THREE.Vector3(0, j * .65, 0));
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .38, 10);
-    // afina a ponta
-    const p = geo.attributes.position;
-    for (let k = 0; k < p.count; k++) { const y = p.getY(k), f = 1 - y / 8.5; p.setX(k, p.getX(k) * f); p.setZ(k, p.getZ(k) * f); }
-    const a = i / 6 * Math.PI * 2;
-    return { geo, base: p.array.slice(), a, pos: [Math.cos(a) * 2.6, -1.5, Math.sin(a) * 2.6] };
-  }), []);
-  const mat = useMemo(() => {
-    const n = getTextures().terrainNormal.clone(); n.repeat.set(1, 4); n.needsUpdate = true;
-    return new THREE.MeshStandardMaterial({ color: "#6a2c46", normalMap: n, roughness: .35, emissive: "#2a0818" });
-  }, []);
+  const { scene, animations } = useGLTF("/models/kraken.glb");
+  const { actions } = useAnimations(animations, group);
+  useEffect(() => {
+    const a = actions[done ? "Nadar" : "Furia"]; if (!a) return;
+    a.reset().play(); a.timeScale = done ? .55 : 1;
+  }, [actions, done]);
+  useMemo(() => scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }), [scene]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    for (const { geo, base, a } of tents) {
-      const arr = geo.attributes.position.array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const y = base[i + 1], k = y / 7.8;
-        arr[i] = base[i] + Math.sin(t * 1.4 + y * .8 + a) * k * 1.8;
-        arr[i + 2] = base[i + 2] + Math.cos(t * 1.1 + y * .6 + a) * k * 1.3;
-      }
-      geo.attributes.position.needsUpdate = true;
-      geo.computeVertexNormals();
-    }
-    group.current.position.y = done ? -1.2 + Math.sin(t * .5) * .3 : Math.sin(t * .7) * .5;
+    group.current.position.y = (done ? -1.4 : -.4) + Math.sin(t * .6) * .25;
+    group.current.rotation.y = Math.sin(t * .15) * .3;
   });
   return (
-    <group ref={group} position={at || [W(500), 0, Z(752)]} scale={done ? .65 : 1}>
-      {tents.map((t, i) => <mesh key={i} geometry={t.geo} material={mat} position={t.pos} />)}
-      {/* cabeça (manto) e olhos */}
-      <mesh position={[0, 1.4, 0]} scale={[2.1, 2.9, 2.1]} rotation-x={-.25} material={mat} castShadow><sphereGeometry args={[1, 32, 24]} /></mesh>
-      {[-.85, .85].map((x) => (
-        <group key={x} position={[x, 1.9, 1.62]}>
-          <mesh><sphereGeometry args={[.42, 16, 12]} /><meshStandardMaterial color="#f2d36b" emissive="#ffb21f" emissiveIntensity={done ? .3 : 1.6} /></mesh>
-          <mesh position-z={.33} scale={[.12, .34, .1]}><sphereGeometry args={[1, 10, 8]} /><meshBasicMaterial color="#0a0406" /></mesh>
-        </group>
-      ))}
-      <pointLight position={[0, 2, 0]} color="#ff3a6a" intensity={done ? 4 : 12} distance={10} />
+    <group ref={group} position={at || [W(500), 0, Z(752)]} scale={done ? .62 : .8}>
+      <primitive object={scene} />
+      <pointLight position={[0, 3, 2]} color="#ff3a6a" intensity={done ? 4 : 12} distance={10} />
     </group>
   );
 }
+useGLTF.preload("/models/kraken.glb");
 
 export default function Decor() {
   return (<><Lighthouse /><Windmill /><Castle /><Volcano /><Kraken /></>);
