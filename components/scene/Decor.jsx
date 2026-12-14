@@ -61,7 +61,7 @@ function Windmill() {
 // muralhas com ameias, torres, menagem, portão com grade, telhas e pedra assadas.
 function Castle() {
   const flag = useRef(), win = useRef();
-  const { scene } = useGLTF("/models/castelo.glb");
+  const { scene } = useGLTF("/models/castelo.glb", "/draco/");
   useMemo(() => scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }), [scene]);
   const flagGeo = useMemo(() => new THREE.PlaneGeometry(1.4, .8, 12, 4).translate(.7, 0, 0), []);
   const base = useMemo(() => flagGeo.attributes.position.array.slice(), [flagGeo]);
@@ -80,13 +80,13 @@ function Castle() {
     </group>
   );
 }
-useGLTF.preload("/models/castelo.glb");
+useGLTF.preload("/models/castelo.glb", "/draco/");
 
 // O Rei sem Construtor: armadura real vazia (nunca foi instanciado), coroa
 // flutuando sobre um vazio violeta, manoplas soltas e o cetro.
 function ReiSemConstrutor() {
   const ref = useRef();
-  const { scene } = useGLTF("/models/rei.glb");
+  const { scene } = useGLTF("/models/rei.glb", "/draco/");
   const parts = useMemo(() => {
     scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     const g = (n) => scene.getObjectByName(n);
@@ -110,7 +110,7 @@ function ReiSemConstrutor() {
     </group>
   );
 }
-useGLTF.preload("/models/rei.glb");
+useGLTF.preload("/models/rei.glb", "/draco/");
 
 function Volcano() {
   const top = heightAt(VOLCANO.x, VOLCANO.z);
@@ -141,7 +141,7 @@ function Volcano() {
 export function Kraken({ at, vivo } = {}) {
   const done = !vivo && DIAS_CONCLUIDOS >= 7;
   const group = useRef();
-  const { scene, animations } = useGLTF("/models/kraken.glb");
+  const { scene, animations } = useGLTF("/models/kraken.glb", "/draco/");
   const { actions } = useAnimations(animations, group);
   useEffect(() => {
     const a = actions[done ? "Nadar" : "Furia"]; if (!a) return;
@@ -160,7 +160,7 @@ export function Kraken({ at, vivo } = {}) {
     </group>
   );
 }
-useGLTF.preload("/models/kraken.glb");
+useGLTF.preload("/models/kraken.glb", "/draco/");
 
 export default function Decor() {
   return (<><Lighthouse /><Windmill /><Castle /><Volcano /><Kraken /></>);

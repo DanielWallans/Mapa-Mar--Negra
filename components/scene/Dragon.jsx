@@ -59,7 +59,7 @@ function Fire({ emit }) {
 export default function Dragon() {
   const root = useRef(), glow = useRef(), cur = useRef("Voo");
   const emit = useRef({ on: false, o: new THREE.Vector3(), d: new THREE.Vector3() });
-  const { scene, animations } = useGLTF("/models/dragao.glb");
+  const { scene, animations } = useGLTF("/models/dragao.glb", "/draco/");
   const { actions } = useAnimations(animations, root);
   const jaw = useMemo(() => {
     scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -145,4 +145,4 @@ export default function Dragon() {
   );
 }
 
-useGLTF.preload("/models/dragao.glb");
+useGLTF.preload("/models/dragao.glb", "/draco/");

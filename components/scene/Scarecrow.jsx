@@ -36,7 +36,7 @@ export default function Scarecrow() {
   const done = DIAS_CONCLUIDOS >= 14;
   const [x, y, z] = espantalhoPos();
   const ref = useRef(), heart = useRef();
-  const { scene, animations } = useGLTF("/models/espantalho.glb");
+  const { scene, animations } = useGLTF("/models/espantalho.glb", "/draco/");
   const { actions } = useAnimations(animations, ref);
   useEffect(() => { const a = actions.Vento; a?.reset().play(); if (a) a.timeScale = done ? .6 : 1; }, [actions, done]);
   useMemo(() => scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }), [scene]);
@@ -52,4 +52,4 @@ export default function Scarecrow() {
     </group>
   );
 }
-useGLTF.preload("/models/espantalho.glb");
+useGLTF.preload("/models/espantalho.glb", "/draco/");

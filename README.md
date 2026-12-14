@@ -119,7 +119,7 @@ Antes de virar 3D, a Maré Negra nasceu como uma carta náutica desenhada à mã
   └────────────┘
 ```
 
-1. **Intro** — a carta se desenrola, a rota é traçada e os selos caem um a um (GSAP).
+1. **Intro** — rosa dos ventos se desenhando, galeão no horizonte e a barra de carregamento real dos modelos 3D; quando a frota está pronta, clique em **Zarpar** (ou Enter).
 2. **Navegue** — arraste para girar, role para aproximar, ou use os botões de ilha embaixo.
 3. **Clique num selo** — abre o pergaminho rasgado e queimado daquele dia (Motion).
 4. **← / →** passam de dia, **Esc** fecha. Cada dia tem link próprio: `/#dia-6`.
