@@ -21,22 +21,26 @@ def add(p, r, link_to=None):
 spine = [((0, 8.4, .5), .03), ((0, 7.4, .45), .08), ((0, 6.2, .5), .14), ((0, 5.0, .62), .22), ((0, 3.8, .76), .32),
          ((0, 2.7, .9), .45), ((0, 1.6, 1.0), (.62, .58)), ((0, .4, 1.08), (.82, .74)), ((0, -.8, 1.15), (.86, .8)),
          ((0, -1.8, 1.4), (.62, .6)), ((0, -2.6, 1.85), (.42, .42)), ((0, -3.3, 2.35), (.36, .36)), ((0, -3.9, 2.7), (.33, .33)),
-         ((0, -4.45, 2.82), (.36, .32)), ((0, -5.05, 2.78), (.28, .22)), ((0, -5.65, 2.66), (.17, .13))]
+         ((0, -4.4, 2.9), (.52, .44)), ((0, -5.1, 2.85), (.4, .3)), ((0, -5.85, 2.72), (.27, .19))]
 idx, prev = {}, None
 for k, (p, r) in enumerate(spine):
     prev = add(p, r, prev); idx[k] = prev
 HIP, CHEST, HEADB, SNOUT = idx[6], idx[8], idx[13], idx[15]
 
 # mandíbula
-jw = add((0, -4.5, 2.6), (.24, .16), HEADB)
-jw = add((0, -5.1, 2.5), (.18, .1), jw)
-add((0, -5.55, 2.47), (.11, .07), jw)
+jw = add((0, -4.5, 2.6), (.36, .22), HEADB)
+jw = add((0, -5.2, 2.48), (.27, .14), jw)
+add((0, -5.8, 2.45), (.17, .09), jw)
+for s in (-1, 1):
+    b_ = add((s * .38, -4.75, 3.2), .1, HEADB); add((s * .3, -5.25, 3.05), .05, b_)   # sobrancelhas
+    add((s * .14, -5.95, 2.86), .07, SNOUT)                                            # narinas
+    c_ = add((s * .45, -4.4, 2.85), .08, HEADB); add((s * .9, -4.0, 2.9), .015, c_)     # babados da bochecha
 
 # chifres e cristas
 for s in (-1, 1):
-    h = add((s * .24, -4.25, 3.05), .11, HEADB)
-    h = add((s * .36, -3.75, 3.35), .07, h)
-    add((s * .46, -3.15, 3.5), .02, h)
+    h = add((s * .3, -4.2, 3.25), .16, HEADB)
+    h = add((s * .5, -3.6, 3.6), .1, h)
+    add((s * .65, -2.9, 3.75), .03, h)
     c = add((s * .3, -4.5, 2.95), .06, HEADB)
     add((s * .55, -4.1, 3.0), .015, c)
 
@@ -65,14 +69,14 @@ for k in range(15):
 dentes = []
 for s in (-1, 1):
     for k in range(5):
-        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=.035, depth=.14, location=(s * .15, -4.95 - k * .12, 2.55), rotation=(math.pi, 0, 0))
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=.05, depth=.2, location=(s * .21, -5.0 - k * .17, 2.62), rotation=(math.pi, 0, 0))
         dentes.append(bpy.context.object)
 osso = join(spikes + dentes, "chifres")
 
 # olhos
 olhos = []
 for s in (-1, 1):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=.075, location=(s * .25, -4.85, 2.93))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=.09, location=(s * .37, -4.95, 3.02))
     o = bpy.context.object; o.scale = (1, 1.4, .7); olhos.append(o)
 olho = join(olhos, "olhos")
 bpy.ops.object.transform_apply(scale=True)
@@ -179,7 +183,13 @@ def chifre(nt, co):
 bake_material([corpo], "escamas", escamas, size=2048, rough=.42, metal=.15)
 bake_material([membrana], "couro", couro, size=1024, rough=.75)
 set_mat(osso, flat_material("chifre", (.32, .26, .18), .45))
-set_mat(olho, flat_material("olho", (1, .6, .05), .2, emit=((1, .55, .05), 18)))
+set_mat(olho, flat_material("olho", (1, .5, .03), .15, emit=((1, .42, .02), 2.5)))
+pup = []
+for s in (-1, 1):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=.05, location=(s * .44, -4.97, 3.02))
+    o = bpy.context.object; o.scale = (.35, .35, 1.4); pup.append(o)
+pupila = join(pup, "pupilas"); select_only(pupila); bpy.ops.object.transform_apply(scale=True)
+set_mat(pupila, flat_material("pupila", (.01, .005, .005), .2))
 
 # ---------------- esqueleto ----------------
 B = []
@@ -189,8 +199,8 @@ b("peito", (0, -.8, 1.15), (0, -1.8, 1.4), "corpo")
 b("pescoco1", (0, -1.8, 1.4), (0, -2.6, 1.85), "peito")
 b("pescoco2", (0, -2.6, 1.85), (0, -3.3, 2.35), "pescoco1")
 b("pescoco3", (0, -3.3, 2.35), (0, -4.0, 2.75), "pescoco2")
-b("cabeca", (0, -4.0, 2.75), (0, -5.7, 2.68), "pescoco3")
-b("mandibula", (0, -4.35, 2.58), (0, -5.55, 2.45), "cabeca")
+b("cabeca", (0, -4.0, 2.75), (0, -5.95, 2.72), "pescoco3")
+b("mandibula", (0, -4.35, 2.58), (0, -5.85, 2.45), "cabeca")
 cauda = [(0, 1.6, 1.0), (0, 2.7, .9), (0, 3.8, .76), (0, 5.0, .62), (0, 6.2, .5), (0, 7.4, .45), (0, 8.5, .5)]
 for i in range(6): b(f"cauda{i+1}", cauda[i], cauda[i + 1], "corpo" if i == 0 else f"cauda{i}")
 for s, sn in ((-1, "L"), (1, "R")):
@@ -201,7 +211,7 @@ for s, sn in ((-1, "L"), (1, "R")):
     b(f"canela{sn}", (s * .78, 1.1, .1), (s * .74, 1.15, -.62), f"coxa{sn}")
     b(f"braco{sn}", (s * .6, -.9, .8), (s * .78, -.7, .05), "peito")
     b(f"antebraco{sn}", (s * .78, -.7, .05), (s * .72, -1.4, -.62), f"braco{sn}")
-arm = rig("Dragao", B, [corpo, membrana, osso, olho], falloff=3)
+arm = rig("Dragao", B, [corpo, membrana, osso, olho, pupila], falloff=3)
 
 # ---------------- animações (rotações em eixos do armature) ----------------
 def pose(arm, rots):
