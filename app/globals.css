@@ -291,3 +291,7 @@ button { font: inherit; color: inherit; }
 .intro-zarpar:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px rgba(232,184,90,.2), 0 0 44px rgba(232,184,90,.65); }
 .intro-zarpar:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .intro-estrelas, .intro-ondas path { animation: none; } }
+/* rosa sempre atrás do texto */
+.intro-inner { isolation: isolate; }
+.intro-rosa { z-index: -1; }
+.intro-eyebrow, .intro-title, .intro-sub, .intro-load { position: relative; z-index: 1; }
