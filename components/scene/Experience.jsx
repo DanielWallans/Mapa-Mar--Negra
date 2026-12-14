@@ -11,6 +11,7 @@ import Markers from "./Markers";
 import Ship from "./Ship";
 import Sharks from "./Sharks";
 import Scarecrow from "./Scarecrow";
+import Dragon from "./Dragon";
 import CameraRig from "./CameraRig";
 import Effects from "./Effects";
 import { Sky, Lights, IslandLabels } from "./Atmosphere";
@@ -37,6 +38,7 @@ export default function Experience({ view, focusDay, started, labels, hovered, o
         <Ship />
         <Sharks />
         <Scarecrow />
+        <Dragon />
         <IslandLabels visible={labels} />
         <CameraRig view={view} focusDay={focusDay} started={started} />
         <Effects />
